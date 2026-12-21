@@ -3040,6 +3040,7 @@ private fun ApnConfirmDialog(
                 KeyValueRow("APN", draft.apn)
                 KeyValueRow(stringResource(R.string.apn_type), draft.type)
                 KeyValueRow("MCC/MNC", "${draft.mcc}/${draft.mnc}")
+                Text(stringResource(R.string.apn_confirm_note))
                 if (applying) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }

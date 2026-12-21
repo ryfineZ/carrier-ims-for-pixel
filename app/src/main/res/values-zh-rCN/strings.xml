@@ -156,6 +156,7 @@
     <string name="apn_settings_open_failed">无法打开 APN 设置</string>
     <string name="apn_auto_apply">写入推荐 APN</string>
     <string name="apn_confirm_title">写入推荐 APN</string>
+    <string name="apn_confirm_note">默认 APN 只使用 default/supl。IMS 会单独写入专用 APN，避免 VoLTE 注册误用上网 PDN。</string>
     <string name="apn_name">名称</string>
     <string name="apn_type">类型</string>
     <string name="apn_confirm_apply">写入</string>
@@ -263,6 +264,7 @@
         <item>• 配置会生效到当前选中的 SIM 卡；选择“所有SIM”会批量应用</item>
         <item>• 重置配置成功后会自动同步当前系统状态</item>
         <item>• 更新系统后如有信号但无流量，请先检查接入点（APN）是否为空</item>
+        <item>• 不要把 ims 写进默认 default/supl APN。混写会导致无效 P-CSCF 并阻断 IMS 注册，请使用独立 IMS APN</item>
     </string-array>
 
     <!-- Messages -->

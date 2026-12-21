@@ -156,6 +156,7 @@
     <string name="apn_settings_open_failed">Cannot open APN settings</string>
     <string name="apn_auto_apply">Apply Suggested APN</string>
     <string name="apn_confirm_title">Apply Suggested APN</string>
+    <string name="apn_confirm_note">Preferred APN uses default/supl only. A dedicated IMS APN is written separately so VoLTE registration does not reuse the internet PDN.</string>
     <string name="apn_name">Name</string>
     <string name="apn_type">Type</string>
     <string name="apn_confirm_apply">Apply</string>
@@ -263,6 +264,7 @@
         <item>• Configuration applies to the selected SIM card; choosing \"All SIM\" applies in batch.</item>
         <item>• After a successful reset, current system state is synced automatically.</item>
         <item>• If you have signal but no data, check whether Access Point Name (APN) is empty after system updates.</item>
+        <item>• Do not put ims on the preferred default/supl APN. Mixed types can cause invalid P-CSCF and block IMS registration; use a dedicated IMS APN instead.</item>
     </string-array>
 
     <!-- Messages -->

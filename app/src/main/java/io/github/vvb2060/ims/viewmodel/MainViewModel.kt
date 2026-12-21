@@ -800,17 +800,12 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
     fun buildSuggestedApnConfig(selectedSim: SimSelection): ApnDraftConfig {
         val mcc = SupportRules.normalizeMcc(selectedSim.mcc)
         val mnc = SupportRules.normalizeMnc(selectedSim.mnc)
-        val apn = when {
-            mcc == "460" && mnc in setOf("00", "02", "04", "07", "08") -> "cmnet"
-            mcc == "460" && mnc in setOf("01", "06", "09") -> "3gnet"
-            mcc == "460" && mnc in setOf("03", "05", "11", "12") -> "ctnet"
-            else -> "internet"
-        }
-        val name = selectedSim.carrierName.ifBlank { selectedSim.showTitle }.ifBlank { "Carrier IMS APN" }
+        val name = selectedSim.carrierName.ifBlank { selectedSim.showTitle }.ifBlank { "Carrier APN" }
         return ApnDraftConfig(
             name = name,
-            apn = apn,
-            type = "default,supl,ims",
+            apn = SupportRules.suggestedInternetApn(mcc, mnc),
+            // Keep IMS on a dedicated APN. Mixing ims into preferred default/supl breaks P-CSCF.
+            type = SupportRules.INTERNET_APN_TYPE,
             mcc = mcc,
             mnc = mnc,
         )
