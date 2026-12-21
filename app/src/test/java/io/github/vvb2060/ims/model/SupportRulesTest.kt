@@ -397,10 +397,36 @@ class SupportRulesTest {
 
     @Test
     fun apnDraftMustHaveValidMccMncBeforeConfirmation() {
-        val valid = ApnDraftConfig("Carrier", "internet", "default,supl,ims", "460", "01")
-        val invalid = ApnDraftConfig("Carrier", "internet", "default,supl,ims", "460", "")
+        val valid = ApnDraftConfig("Carrier", "3gnet", SupportRules.INTERNET_APN_TYPE, "460", "01")
+        val invalid = ApnDraftConfig("Carrier", "3gnet", SupportRules.INTERNET_APN_TYPE, "460", "")
 
         assertNull(SupportRules.validateApnDraft(valid))
         assertNotNull(SupportRules.validateApnDraft(invalid))
+    }
+
+    @Test
+    fun suggestedInternetApnMatchesMainlandCarriers() {
+        assertEquals("cmnet", SupportRules.suggestedInternetApn("460", "00"))
+        assertEquals("3gnet", SupportRules.suggestedInternetApn("460", "01"))
+        assertEquals("3gnet", SupportRules.suggestedInternetApn("460", "09"))
+        assertEquals("ctnet", SupportRules.suggestedInternetApn("460", "11"))
+        assertEquals("internet", SupportRules.suggestedInternetApn("310", "260"))
+    }
+
+    @Test
+    fun internetApnTypeMustNotMixIms() {
+        assertEquals(
+            SupportRules.INTERNET_APN_TYPE,
+            SupportRules.normalizeInternetApnType("default,supl,ims")
+        )
+        assertTrue(SupportRules.hasMixedImsInternetApnType("default,supl,ims"))
+        assertFalse(SupportRules.hasMixedImsInternetApnType(SupportRules.INTERNET_APN_TYPE))
+        assertFalse(SupportRules.hasMixedImsInternetApnType(SupportRules.IMS_APN_TYPE))
+
+        val mixed = ApnDraftConfig("Carrier", "3gnet", "default,supl,ims", "460", "09")
+        assertEquals(
+            "APN type must not mix ims with default/supl; keep a dedicated IMS APN",
+            SupportRules.validateApnDraft(mixed)
+        )
     }
 }

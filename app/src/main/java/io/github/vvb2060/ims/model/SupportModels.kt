@@ -505,6 +505,44 @@ object SupportRules {
             backupMnc != selectedMnc
     }
 
+    const val INTERNET_APN_TYPE = "default,supl"
+    const val IMS_APN_TYPE = "ims"
+    const val IMS_APN = "ims"
+    const val IMS_APN_NAME = "IMS"
+
+    private val internetApnTypes = setOf("default", "supl", "hipri", "dun", "mms")
+
+    fun suggestedInternetApn(mcc: String, mnc: String): String {
+        val normalizedMcc = normalizeMcc(mcc)
+        val normalizedMnc = normalizeMnc(mnc)
+        return when {
+            normalizedMcc == "460" && normalizedMnc in setOf("00", "02", "04", "07", "08") -> "cmnet"
+            normalizedMcc == "460" && normalizedMnc in setOf("01", "06", "09") -> "3gnet"
+            normalizedMcc == "460" && normalizedMnc in setOf("03", "05", "11", "12") -> "ctnet"
+            else -> "internet"
+        }
+    }
+
+    /**
+     * Preferred/default APN must not include `ims`. Mixing IMS into the internet APN
+     * can make Shannon IMS attach on the wrong PDN and block registration with invalid P-CSCF.
+     */
+    fun normalizeInternetApnType(type: String): String {
+        val parts = type.split(',')
+            .map { it.trim().lowercase() }
+            .filter { it.isNotBlank() && it != IMS_APN_TYPE }
+            .distinct()
+        return if (parts.isEmpty()) INTERNET_APN_TYPE else parts.joinToString(",")
+    }
+
+    fun hasMixedImsInternetApnType(type: String): Boolean {
+        val parts = type.split(',')
+            .map { it.trim().lowercase() }
+            .filter { it.isNotBlank() }
+            .toSet()
+        return IMS_APN_TYPE in parts && parts.any { it in internetApnTypes }
+    }
+
     fun validateApnDraft(config: ApnDraftConfig): String? {
         val mcc = normalizeMcc(config.mcc)
         val mnc = normalizeMnc(config.mnc)
@@ -512,6 +550,8 @@ object SupportRules {
             config.name.isBlank() -> "APN name is blank"
             config.apn.isBlank() -> "APN is blank"
             config.type.isBlank() -> "APN type is blank"
+            hasMixedImsInternetApnType(config.type) ->
+                "APN type must not mix ims with default/supl; keep a dedicated IMS APN"
             mcc.length != 3 -> "MCC must be 3 digits"
             mnc.length !in 2..3 -> "MNC must be 2 or 3 digits"
             else -> null
